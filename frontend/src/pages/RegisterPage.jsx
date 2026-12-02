@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 export default function RegisterPage() {
   const [nume, setNume] = useState("");
@@ -8,9 +9,10 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const { register } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -19,22 +21,12 @@ export default function RegisterPage() {
       return;
     }
 
-    const savedUsers = JSON.parse(localStorage.getItem("vlog_it_users") || "[]");
-    if (savedUsers.some((u) => u.email === email)) {
-      setError("Există deja un cont cu acest e-mail.");
-      return;
+    const res = await register(nume, email, telefon, password);
+    if (res.success) {
+      navigate("/");
+    } else {
+      setError(res.message || "Eroare la inregistrare.");
     }
-
-    const newUser = {
-      id: "1",
-      nume,
-      telefon,
-      email,
-      password,
-    };
-
-    localStorage.setItem("vlog_it_users", JSON.stringify([...savedUsers, newUser]));
-    navigate("/login");
   };
 
   return (

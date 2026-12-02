@@ -1,37 +1,50 @@
-const express = require("express");
-const mongoose = require("mongoose");
-const cors = require("cors");
-require("dotenv").config();
+/*
+        __.--'\     \.__./     /'--.__
+    _.-'       '.__.'    '.__.'       '-._
+  .'                                      '.
+ /                                          \
+|                                            |
+|                                            |
+ \         .---.              .---.         /
+  '._    .'     '.''.    .''.'     '.    _.'
+     '-./            \  /            \.-'
+                      ''
 
-const authRoutes = require("./routes/authRoutes");
+      Asa ma simt cand vad ca e 3 dimineata 
+*/
+
+
+require("dotenv").config();
+const cors = require("cors");
+const mongoose = require("mongoose");
+const express = require("express");
+
 const vlogRoutes = require("./routes/vlogRoutes");
+const authRoutes = require("./routes/authRoutes");
 
 const app = express();
+const PORT = process.env.PORT || 5000;
 
-// Middleware-uri globale
-app.use(cors());
 app.use(express.json());
+app.use(cors());
 
-// Rute API
-app.use("/api/auth", authRoutes);
-app.use("/api/vlogs", vlogRoutes);
-
-// Ruta de verificare server
 app.get("/", (req, res) => {
   res.json({ message: "Serverul Vlog IT functioneaza!" });
 });
 
-// Conectare la MongoDB si pornire server
-const PORT = process.env.PORT || 5000;
+app.use("/api/vlogs", vlogRoutes);
+app.use("/api/auth", authRoutes);
 
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => {
+startServer();
+
+async function startServer() {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
     console.log("Conectat la MongoDB (vlogit)");
     app.listen(PORT, () => {
       console.log(`Serverul ruleaza pe http://localhost:${PORT}`);
     });
-  })
-  .catch((err) => {
+  } catch (err) {
     console.error("Eroare conectare MongoDB:", err.message);
-  });
+  }
+}

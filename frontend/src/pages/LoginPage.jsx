@@ -9,37 +9,16 @@ export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
-    const savedUsers = JSON.parse(localStorage.getItem("vlog_it_users") || "[]");
-    const foundUser = savedUsers.find(
-      (u) => u.email === email && u.password === password
-    );
-
-    if (foundUser) {
-      const { password: _, ...safeUser } = foundUser;
-      login(safeUser, "demo-jwt-token-" + Date.now());
+    const res = await login(email, password);
+    if (res.success) {
       navigate("/");
-      return;
+    } else {
+      setError(res.message || "Email sau parola incorecta.");
     }
-
-    if (email === "it@vlogit.ro" && password === "123456") {
-      login(
-        {
-          id: "1",
-          nume: "xXxL0rDm4k3rxXx",
-          email: "it@vlogit.ro",
-          telefon: "0712345678",
-        },
-        "demo-jwt-token-default"
-      );
-      navigate("/");
-      return;
-    }
-
-    setError("Email sau parolă incorectă. (Cont demo: it@vlogit.ro / 123456)");
   };
 
   return (

@@ -5,7 +5,7 @@ import VlogModal from "../components/VlogModal";
 import CreateVlogModal from "../components/CreateVlogModal";
 
 export default function ProfilePage() {
-  const { user, token, login } = useAuth();
+  const { user, updateProfile } = useAuth();
   const { vlogs, tags, deleteVlog } = useVlogs();
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -17,19 +17,23 @@ export default function ProfilePage() {
   const [selectedTag, setSelectedTag] = useState("");
 
   const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const [newName, setNewName] = useState(user?.nume || "xXxL0rDm4k3rxXx");
+  const [newName, setNewName] = useState(user?.nume || "");
+
+  const currentUserId = user?.id || user?._id;
 
   const myVlogs = vlogs.filter((v) => {
-    const isMine = v.authorId === (user?.id || "1");
+    const isMine = currentUserId && String(v.authorId) === String(currentUserId);
     const matchesTag = !selectedTag || v.tags.includes(selectedTag);
     return isMine && matchesTag;
   });
 
-  const handleSaveProfile = (e) => {
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
     if (!newName.trim()) return;
-    login({ ...user, nume: newName.trim() }, token);
-    setIsEditingProfile(false);
+    const res = await updateProfile(newName.trim());
+    if (res.success) {
+      setIsEditingProfile(false);
+    }
   };
 
   return (
@@ -41,12 +45,15 @@ export default function ProfilePage() {
           <div className="profile-user-details">
             {!isEditingProfile ? (
               <>
-                <h2>{user?.nume || "xXxL0rDm4k3rxXx"}</h2>
+                <h2>{user?.nume || "Vlogger"}</h2>
                 <div className="profile-stats-row">
-                  <span>Subscribers : 678910123123</span>
+                  <span>Subscribers : {user?.subscribers ?? 0}</span>
                   <button
                     className="profile-dark-btn"
-                    onClick={() => setIsEditingProfile(true)}
+                    onClick={() => {
+                      setNewName(user?.nume || "");
+                      setIsEditingProfile(true);
+                    }}
                   >
                     Edit Profile
                   </button>
@@ -165,8 +172,8 @@ export default function ProfilePage() {
                       </button>
                       <button
                         className="delete-opt"
-                        onClick={() => {
-                          deleteVlog(vlog.id);
+                        onClick={async () => {
+                          await deleteVlog(vlog.id);
                           setOpenMenuId(null);
                         }}
                       >

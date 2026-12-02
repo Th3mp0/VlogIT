@@ -1,77 +1,106 @@
-const mongoose = require("mongoose");
+const { Schema, model } = require("mongoose");
 
-const commentSchema = new mongoose.Schema({
+const commentSchema = new Schema({
+  text: {
+    trim: true,
+    required: [true, "Comentariul nu poate fi gol"],
+    type: String,
+  },
   author: {
-    type: mongoose.Schema.Types.ObjectId,
     ref: "User",
     required: true,
+    type: Schema.Types.ObjectId,
   },
   authorName: {
-    type: String,
     required: true,
-  },
-  text: {
     type: String,
-    required: [true, "Comentariul nu poate fi gol"],
-    trim: true,
   },
   createdAt: {
-    type: Date,
     default: Date.now,
+    type: Date,
   },
 });
 
-const vlogSchema = new mongoose.Schema(
+const vlogSchema = new Schema(
   {
-    title: {
+    author: {
+      ref: "User",
+      required: true,
+      type: Schema.Types.ObjectId,
+    },
+    authorName: {
+      required: true,
       type: String,
-      required: [true, "Titlul vlogului este obligatoriu"],
+    },
+    title: {
       trim: true,
+      required: [true, "Titlul vlogului este obligatoriu"],
+      type: String,
     },
     description: {
-      type: String,
+      trim: true,
       required: [true, "Descrierea este obligatorie"],
-      trim: true,
-    },
-    videoUrl: {
       type: String,
-      default: "",
-      trim: true,
-    },
-    thumbnail: {
-      type: String,
-      default: "",
-      trim: true,
     },
     tags: {
-      type: [String],
       default: [],
+      type: [String],
+    },
+    videoUrl: {
+      trim: true,
+      default: "",
+      type: String,
+    },
+    thumbnail: {
+      trim: true,
+      default: "",
+      type: String,
     },
     views: {
-      type: Number,
       default: 0,
+      type: Number,
     },
     likes: [
       {
-        type: mongoose.Schema.Types.ObjectId,
         ref: "User",
+        type: Schema.Types.ObjectId,
       },
     ],
     comments: {
-      type: [commentSchema],
       default: [],
-    },
-    author: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-    },
-    authorName: {
-      type: String,
-      required: true,
+      type: [commentSchema],
     },
   },
   { timestamps: true }
 );
 
-module.exports = mongoose.model("Vlog", vlogSchema);
+const Vlog = model("Vlog", vlogSchema);
+module.exports = Vlog;
+
+
+/*
+Please dont ask why. I just got mine 
+
+
+                         .sssssssss.
+                   .sssssssssssssssssss
+                 sssssssssssssssssssssssss
+                ssssssssssssssssssssssssssss
+                 @@sssssssssssssssssssssss@ss
+                 |s@@@@sssssssssssssss@@@@s|s
+          _______|sssss@@@@@sssss@@@@@sssss|s
+        /         sssssssss@sssss@sssssssss|s
+       /  .------+.ssssssss@sssss@ssssssss.|
+      /  /       |...sssssss@sss@sssssss...|
+     |  |        |.......sss@sss@ssss......|
+     |  |        |..........s@ss@sss.......|
+     |  |        |...........@ss@..........|
+      \  \       |............ss@..........|
+       \  '------+...........ss@...........|
+        \________ .........................|
+                 |.........................|
+                /...........................\
+               |.............................|
+                  |.......................|
+                      |...............|
+*/

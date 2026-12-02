@@ -1,10 +1,8 @@
 import { useState, useEffect } from "react";
 import { useVlogs } from "../context/VlogContext";
-import { useAuth } from "../context/AuthContext";
 
 export default function VlogModal({ vlogId, onClose }) {
   const { vlogs, toggleLike, addComment, incrementViews } = useVlogs();
-  const { user } = useAuth();
   const [commentText, setCommentText] = useState("");
 
   const vlog = vlogs.find((v) => v.id === vlogId);
@@ -17,12 +15,16 @@ export default function VlogModal({ vlogId, onClose }) {
 
   if (!vlog) return null;
 
-  const handleCommentSubmit = (e) => {
+  const handleCommentSubmit = async (e) => {
     e.preventDefault();
     if (!commentText.trim()) return;
-    addComment(vlog.id, user?.nume || "Guest", commentText);
+    await addComment(vlog.id, commentText);
     setCommentText("");
   };
+
+  const formattedDate = vlog.createdAt
+    ? new Date(vlog.createdAt).toLocaleDateString("ro-RO")
+    : "";
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -56,7 +58,7 @@ export default function VlogModal({ vlogId, onClose }) {
 
         <div className="modal-meta-row">
           <span>{vlog.views} views</span>
-          <span>{vlog.createdAt}</span>
+          <span>{formattedDate}</span>
           <div className="modal-tags-inline">
             <span>Tags:</span>
             {vlog.tags.map((tag, i) => (

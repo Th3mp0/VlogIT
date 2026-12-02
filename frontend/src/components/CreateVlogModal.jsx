@@ -17,6 +17,7 @@ export default function CreateVlogModal({ onClose, editVlog = null }) {
     editVlog ? editVlog.tags : ["IT"]
   );
   const [customTag, setCustomTag] = useState("");
+  const [error, setError] = useState("");
 
   const toggleTag = (tag) => {
     setSelectedTags((prev) =>
@@ -32,28 +33,35 @@ export default function CreateVlogModal({ onClose, editVlog = null }) {
     setCustomTag("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
     if (!title.trim()) return;
 
+    let res;
     if (editVlog) {
-      updateVlog(editVlog.id, {
+      res = await updateVlog(editVlog.id, {
         title: title.trim(),
         description: description.trim(),
         thumbnail: thumbnail.trim(),
         tags: selectedTags,
       });
     } else {
-      createVlog({
-        authorId: user?.id || "1",
-        authorName: user?.nume || "xXxL0rDm4k3rxXx",
+      res = await createVlog({
+        authorId: user?.id || user?._id,
+        authorName: user?.nume || "Vlogger",
         title: title.trim(),
         description: description.trim(),
         thumbnail: thumbnail.trim(),
         tags: selectedTags,
       });
     }
-    onClose();
+
+    if (res?.success) {
+      onClose();
+    } else {
+      setError(res?.message || "Eroare la salvarea vlogului.");
+    }
   };
 
   return (
@@ -66,6 +74,7 @@ export default function CreateVlogModal({ onClose, editVlog = null }) {
           ✕
         </button>
         <h2>{editVlog ? "Edit Post" : "Create Post"}</h2>
+        {error && <p className="auth-error">{error}</p>}
 
         <form onSubmit={handleSubmit} className="create-vlog-form">
           <div className="create-vlog-grid">
@@ -88,7 +97,7 @@ export default function CreateVlogModal({ onClose, editVlog = null }) {
                 required
               />
 
-              <label>URL Imagine Thumbnail (opțional)</label>
+              <label>URL Imagine Thumbnail (optional)</label>
               <input
                 type="text"
                 placeholder="https://..."
@@ -98,7 +107,7 @@ export default function CreateVlogModal({ onClose, editVlog = null }) {
             </div>
 
             <div className="create-tags-col">
-              <label>Selectează Tag-uri</label>
+              <label>Selecteaza Tag-uri</label>
               <div className="filter-tags-list">
                 {tags.map((tag) => (
                   <button
@@ -126,7 +135,7 @@ export default function CreateVlogModal({ onClose, editVlog = null }) {
                   className="profile-dark-btn"
                   onClick={handleAddCustomTag}
                 >
-                  + Adaugă
+                  + Adauga
                 </button>
               </div>
             </div>
@@ -134,7 +143,7 @@ export default function CreateVlogModal({ onClose, editVlog = null }) {
 
           <div className="create-modal-footer">
             <button type="submit" className="auth-submit-btn">
-              {editVlog ? "Salvează Modificările" : "Postează Vlog"}
+              {editVlog ? "Salveaza Modificarile" : "Posteaza Vlog"}
             </button>
           </div>
         </form>

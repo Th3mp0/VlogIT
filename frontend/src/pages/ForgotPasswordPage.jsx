@@ -1,14 +1,23 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+  const { forgotPassword } = useAuth();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (email.trim()) {
+    setError("");
+    if (!email.trim()) return;
+
+    const res = await forgotPassword(email);
+    if (res.success) {
       setSent(true);
+    } else {
+      setError(res.message || "Nu exista niciun cont asociat acestui e-mail.");
     }
   };
 
@@ -16,10 +25,11 @@ export default function ForgotPasswordPage() {
     <div className="auth-wrapper">
       <div className="auth-card">
         <h2>Reset Password</h2>
+        {error && <p className="auth-error">{error}</p>}
 
         {sent ? (
           <p className="auth-success">
-            Un link de resetare a parolei a fost trimis către <strong>{email}</strong>.
+            Un link de resetare a parolei a fost trimis catre <strong>{email}</strong>.
           </p>
         ) : (
           <form onSubmit={handleSubmit} className="auth-form">
@@ -42,7 +52,7 @@ export default function ForgotPasswordPage() {
 
         <div className="auth-links">
           <p className="switch-auth-text">
-            Înapoi la <Link to="/login">Log in</Link>
+            Inapoi la <Link to="/login">Log in</Link>
           </p>
         </div>
       </div>
